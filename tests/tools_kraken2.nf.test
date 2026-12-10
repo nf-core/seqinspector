@@ -36,7 +36,6 @@ nextflow_pipeline {
             ],
             failure:true,
             snapshot_include: 'Kraken2',
-            snapshot: 'stdout,stderr',
         ],
         [
             name: "NovaSeq6000 data test - kraken2 - stub",
@@ -57,7 +56,6 @@ nextflow_pipeline {
             ],
             failure:true,
             snapshot_include: 'Kraken2',
-            snapshot: 'stdout,stderr',
             stub: true,
         ],
     ]

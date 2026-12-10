@@ -15,7 +15,6 @@ class UTILS {
         // These strings are not stable and should be ignored
         def snapshot_ignore_list = [
             "Creating env using",
-            "Downloading plugin",
             "Got an interrupted  exception while taking agent result",
             "Pulling Singularity image",
             "Staging foreign file",
@@ -25,15 +24,13 @@ class UTILS {
         ]
 
         // stable_name: All files + folders in ${outdir}/ with a stable name
-        def stable_name = getAllFilesFromPath(outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+        def stable_name = getAllFilesFromPath(outdir, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
         // stable_content: All files in ${outdir}/ with stable content
-        def stable_content = getAllFilesFromPath(outdir, ignoreFile: 'tests/.nftignore', ignore: [scenario.ignoreFiles])
+        def stable_content = getAllFilesFromPath(outdir, relative: false, ignoreFile: 'tests/.nftignore', ignore: scenario.ignoreFiles)
         // bam_files: All bam files
-        def bam_files = getAllFilesFromPath(outdir, include: ['**/*.bam'], ignore: [scenario.ignoreFiles])
+        def bam_files = getAllFilesFromPath(outdir, relative: false, include: ['**/*.bam'], ignore: scenario.ignoreFiles)
 
         def assertion = []
-        // getAllFilesFromPath returns relative paths (strings), so this resolves to an absolute path
-        def absolutePath = { file -> file.toString().startsWith('/') ? file.toString() : "${outdir}/${file}" }
 
         if (!scenario.failure) {
             assertion.add(workflow.trace.succeeded().size())
@@ -44,35 +41,19 @@ class UTILS {
         assertion.add(stable_name)
 
         if (!scenario.stub) {
-            assertion.add(stable_content.isEmpty() ? 'No stable content' : stable_content.collect { file -> path(absolutePath(file)) })
-            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.tokenize('/').last() + ":md5," + bam(absolutePath(file)).readsMD5 })
+            assertion.add(stable_content.isEmpty() ? 'No stable content' : stable_content)
+            assertion.add(bam_files.isEmpty() ? 'No BAM files' : bam_files.collect { file -> file.name + ":md5," + bam(file.toString()).readsMD5 })
         }
 
-        // If we have a snapshot options in scenario then we allow to capture either stderr, stdout or both
-        // With options to include specific stings
-        def workflow_std = []
-        // Otherwise, we always capture stdout and stderr for any WARN message
-        // Both have additional possibilities to ignore some strings
+        // Capture WARN lines from stdout and stderr, plus the lines matching snapshot_include
+        // Both ignore the strings in snapshot_ignore
         def filter_args = [ignore: snapshot_ignore_list + (scenario.snapshot_ignore ?: [])]
+        def workflow_std = workflow.stderr + workflow.stdout
 
-        workflow_std = workflow.stderr + workflow.stdout
-        filter_args.include = ["WARN"]
+        assertion.add(filterNextflowOutput(workflow_std, filter_args + [include: ["WARN"]]) ?: "No warnings")
 
-        assertion.add(filterNextflowOutput(workflow_std, filter_args) ?: "No warnings")
-
-        if (scenario.snapshot) {
-            workflow_std = scenario.snapshot.split(',')
-                .findAll { it in ['stderr', 'stdout'] }
-                .collect { workflow."$it" }
-                .flatten()
-
-            filter_args.remove('include')
-
-            if (scenario.snapshot_include) {
-                filter_args.include = [scenario.snapshot_include]
-            }
-
-            assertion.add(filterNextflowOutput(workflow_std, filter_args) ?: "No content")
+        if (scenario.snapshot_include) {
+            assertion.add(filterNextflowOutput(workflow_std, filter_args + [include: [scenario.snapshot_include]]) ?: "No content")
         }
 
         return assertion

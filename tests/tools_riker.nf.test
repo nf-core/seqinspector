@@ -72,7 +72,6 @@ nextflow_pipeline {
             ],
             failure: true,
             snapshot_include: 'hybcap',
-            snapshot: 'stdout,stderr',
         ],
         [
             name: "NovaSeq6000 data test - riker rna without gene model - should fail",
@@ -83,7 +82,6 @@ nextflow_pipeline {
             ],
             failure: true,
             snapshot_include: 'rna_gene_model',
-            snapshot: 'stdout,stderr',
         ],
     ]
 

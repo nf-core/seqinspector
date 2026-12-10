@@ -15,7 +15,6 @@ nextflow_pipeline {
             ],
             failure: true,
             snapshot_include: 'ToulligQC',
-            snapshot: 'stdout,stderr',
         ],
         [
             name: "PromethION data test - toulligqc fail - stub",
@@ -25,7 +24,6 @@ nextflow_pipeline {
             ],
             failure: true,
             snapshot_include: 'ToulligQC',
-            snapshot: 'stdout,stderr',
             stub: true,
         ],
     ]
