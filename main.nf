@@ -44,8 +44,8 @@ RUN MAIN WORKFLOW
 workflow {
 
     main:
-    def tools = defineToolsList(params.tools_bundle?.toLowerCase(), params.tools?.toLowerCase(), params.skip_tools?.toLowerCase(), params.sample_size.toFloat())
-    def subsample_tools = defineSubsampleToolsList(params.subsample_tools?.toLowerCase(), tools)
+    def tools = defineToolsList(params.tools_bundle, params.tools, params.skip_tools, params.sample_size.toFloat())
+    def subsample_tools = defineSubsampleToolsList(params.subsample_tools, tools)
 
     //
     // SUBWORKFLOW: Run initialisation tasks
