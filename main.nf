@@ -26,17 +26,6 @@ include { defineSubsampleToolsList } from './subworkflows/local/utils_nfcore_seq
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-GENOME PARAMETER VALUES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- */
-
-// A genome param given on the command line or in a config wins over the --genome entry
-def genomeParam(String name, String attribute = name) {
-    return params[name] ?: getGenomeAttribute(attribute)
-}
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
@@ -228,16 +217,16 @@ workflow {
         params.show_hidden,
         tools,
         subsample_tools,
-        genomeParam('fasta'),
+        params.fasta,
         params.kraken2_db,
         params.riker_args,
     )
 
     PREPARE_GENOME(
-        genomeParam('fasta'),
-        genomeParam('bwamem2'),
-        genomeParam('dict'),
-        genomeParam('fai'),
+        params.fasta,
+        params.bwamem2,
+        params.dict,
+        params.fai,
         params.genome ?: 'custom',
         tools,
     )
