@@ -328,9 +328,9 @@ def defineToolsList(input_bundle, input_tools, input_skip, sample_size) {
         error("params.sample_size must be >= 0, got: ${sample_size}")
     }
 
-    def bundle_list = input_bundle ? input_bundle.tokenize(',').sort().unique() : ['no_setup']
-    def tools_list = input_tools ? input_tools.tokenize(',').sort().unique() : []
-    def skip_list = input_skip ? input_skip.tokenize(',').sort().unique() : []
+    def bundle_list = input_bundle ? input_bundle.toLowerCase().tokenize(',').sort().unique() : ['no_setup']
+    def tools_list = input_tools ? input_tools.toLowerCase().tokenize(',').sort().unique() : []
+    def skip_list = input_skip ? input_skip.toLowerCase().tokenize(',').sort().unique() : []
 
     // SEQTK_SAMPLE is run by default if params.sample_size > 0, and can therefore not be chose on it's own
     if (sample_size > 0) {
@@ -402,7 +402,7 @@ def defineToolsList(input_bundle, input_tools, input_skip, sample_size) {
 
 def defineSubsampleToolsList(subsample_tools, tools) {
 
-    def subsample_list = subsample_tools ? subsample_tools.tokenize(',').sort().unique() : []
+    def subsample_list = subsample_tools ? subsample_tools.toLowerCase().tokenize(',').sort().unique() : []
 
     // "null" means no tools run on subsampled data
     if ('null' in subsample_list) {

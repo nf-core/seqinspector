@@ -18,7 +18,7 @@ nextflow_pipeline {
             name: "MiSeq data test - fastqe - stub",
             params: [
                 input: pipelines_testdata_base_path + 'seqinspector/samplesheet/1.1/miseq.csv',
-                tools: 'fastqe',
+                tools: 'FastQE',
                 tools_bundle: null,
             ],
             stub: true,
