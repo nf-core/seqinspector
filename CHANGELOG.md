@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#299](https://github.com/nf-core/seqinspector/pull/299) Bump nf-schema to 3.0.0, raise minimal Nextflow version to 26.04.0 (@maxulysse)
 - [#307](https://github.com/nf-core/seqinspector/pull/307) `--tools`, `--skip_tools`, `--tools_bundle` and `--subsample_tools` are now case-insensitive (@maxulysse)
 - [#307](https://github.com/nf-core/seqinspector/pull/307) Bump nft-utils to 2.0.1 (@maxulysse)
+- [#308](https://github.com/nf-core/seqinspector/pull/308) Declare pipeline params in a typed params block (@maxulysse)
 
 ### `Dependencies`
 
