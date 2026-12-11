@@ -198,6 +198,10 @@ params {
 workflow {
 
     main:
+    def fasta   = params.fasta   ?: getGenomeAttribute('fasta')
+    def bwamem2 = params.bwamem2 ?: getGenomeAttribute('bwamem2')
+    def dict    = params.dict    ?: getGenomeAttribute('dict')
+    def fai     = params.fai     ?: getGenomeAttribute('fai')
     def tools = defineToolsList(params.tools_bundle, params.tools, params.skip_tools, params.sample_size.toFloat())
     def subsample_tools = defineSubsampleToolsList(params.subsample_tools, tools)
 
@@ -217,16 +221,16 @@ workflow {
         params.show_hidden,
         tools,
         subsample_tools,
-        params.fasta,
+        fasta,
         params.kraken2_db,
         params.riker_args,
     )
 
     PREPARE_GENOME(
-        params.fasta,
-        params.bwamem2,
-        params.dict,
-        params.fai,
+        fasta,
+        bwamem2,
+        dict,
+        fai,
         params.genome ?: 'custom',
         tools,
     )
