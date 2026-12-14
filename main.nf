@@ -32,7 +32,7 @@ RUN MAIN WORKFLOW
 
 params {
 
-    // Params without a default here take it from nextflow.config, which reads them before this block runs
+    // No default here: set in nextflow.config, which reads it first
 
     // ---- Input/output options ----
 
@@ -49,7 +49,7 @@ params {
     tools: String?
 
     // Select some default setup for the tools to be run, tools can still be used to add tools
-    tools_bundle: String = 'default'
+    tools_bundle: String? = 'default'
 
     // Comma-separated string of tools to skip - overrides any other means of tools selection
     skip_tools: String?
@@ -201,7 +201,7 @@ params {
     trace_report_suffix: String
 
     // Display the help message.
-    // Untyped: --help also takes a param name, e.g. --help genome
+    // Untyped: --help also takes a param name
     help = false
 
     // Display the full detailed help message.
@@ -438,7 +438,7 @@ workflow NFCORE_SEQINSPECTOR {
     subsampled     = SEQINSPECTOR.out.subsampled
 }
 
-// Resolve a reference param: 'false' turns it off, unset (null) falls back to the --genome attribute
+// 'false' turns a reference off; unset falls back to --genome
 def resolveReference(String name) {
     def value = params[name]
     return value == 'false' ? null : (value ?: getGenomeAttribute(name))
