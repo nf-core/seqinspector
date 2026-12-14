@@ -37,18 +37,6 @@
                     "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
                     "fa_icon": "fas fa-folder-open"
                 },
-                "email": {
-                    "type": "string",
-                    "description": "Email address for completion summary.",
-                    "fa_icon": "fas fa-envelope",
-                    "help_text": "Set this parameter to your e-mail address to get a summary e-mail with details of the run sent to you when the workflow exits. If set in your user config file (`~/.nextflow/config`) then you don't need to specify this on the command line for every run.",
-                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$"
-                },
-                "multiqc_title": {
-                    "type": "string",
-                    "description": "MultiQC report title. Printed as page header.",
-                    "fa_icon": "fas fa-file-signature"
-                },
                 "tools": {
                     "type": "string",
                     "description": "Comma-separated string of tools to run",
@@ -199,55 +187,73 @@
                     "hidden": true,
                     "default": "s3://ngi-igenomes/igenomes/"
                 },
-                "fastq_screen_references": {
-                    "type": "string",
-                    "default": "${projectDir}/assets/example_fastq_screen_references.csv",
-                    "fa_icon": "fas fa-search",
-                    "description": "A .csv of reference genomes to be mapped against by FastQ Screen"
-                },
                 "fasta": {
-                    "type": "string",
-                    "format": "file-path",
-                    "exists": true,
-                    "mimetype": "text/plain",
-                    "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                    "type": ["string", "boolean"],
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "file-path",
+                            "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                            "exists": true,
+                            "mimetype": "text/plain"
+                        },
+                        {
+                            "enum": ["false", false]
+                        }
+                    ],
                     "description": "Path to FASTA genome file.",
                     "help_text": "This parameter is *mandatory* if `--genome` is not specified.",
                     "fa_icon": "far fa-file-code"
                 },
+                "fai": {
+                    "type": ["string", "boolean"],
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "file-path",
+                            "pattern": "^\\S+.fai$",
+                            "exists": true
+                        },
+                        {
+                            "enum": ["false", false]
+                        }
+                    ],
+                    "description": "Fasta index for the reference fasta file provided.",
+                    "help_text": "If you wish to recompute indices available on igenomes, set `--fai false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference.\n\nIf you use AWS iGenomes, this has already been set for you appropriately.",
+                    "fa_icon": "fas fa-file"
+                },
+                "dict": {
+                    "type": ["string", "boolean"],
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "file-path",
+                            "pattern": "^\\S+.dict$",
+                            "exists": true
+                        },
+                        {
+                            "enum": ["false", false]
+                        }
+                    ],
+                    "description": "Sequence dictionary for the reference fasta file provided.",
+                    "help_text": "If you wish to recompute indices available on igenomes, set `--dict false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference.\n\nIf you use AWS iGenomes, this has already been set for you appropriately.",
+                    "fa_icon": "fas fa-file"
+                },
                 "bwamem2": {
-                    "type": "string",
-                    "format": "directory-path",
-                    "exists": true,
+                    "type": ["string", "boolean"],
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "directory-path",
+                            "exists": true
+                        },
+                        {
+                            "enum": ["false", false]
+                        }
+                    ],
                     "fa_icon": "fas fa-folder-open",
                     "description": "Path to bwamem2 indices.",
                     "help_text": "If you wish to recompute indices available on igenomes, set `--bwamem2 false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference.\n\nIf you use AWS iGenomes, this has already been set for you appropriately."
-                },
-                "dict": {
-                    "type": "string",
-                    "description": "Sequence dictionary for the reference fasta file provided.",
-                    "help_text": "If you wish to recompute indices available on igenomes, set `--dict false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference.\n\nIf you use AWS iGenomes, this has already been set for you appropriately.",
-                    "pattern": "^\\S+.dict$",
-                    "format": "file-path",
-                    "exists": true,
-                    "fa_icon": "fas fa-file"
-                },
-                "fai": {
-                    "type": "string",
-                    "description": "Fasta index for the reference fasta file provided.",
-                    "help_text": "If you wish to recompute indices available on igenomes, set `--fai false`.\n\n> **NB** If none provided, will be generated automatically from the FASTA reference.\n\nIf you use AWS iGenomes, this has already been set for you appropriately.",
-                    "pattern": "^\\S+.fai$",
-                    "format": "file-path",
-                    "exists": true,
-                    "fa_icon": "fas fa-file"
-                },
-                "target_intervals": {
-                    "type": "string",
-                    "description": "Path to target intervals file.",
-                    "pattern": "^\\S+.(bed|bed.gz|interval_list)$",
-                    "format": "file-path",
-                    "exists": true,
-                    "fa_icon": "fas fa-file"
                 },
                 "bait_intervals": {
                     "type": "string",
@@ -256,6 +262,12 @@
                     "format": "file-path",
                     "exists": true,
                     "fa_icon": "fas fa-file"
+                },
+                "fastq_screen_references": {
+                    "type": "string",
+                    "default": "${projectDir}/assets/example_fastq_screen_references.csv",
+                    "fa_icon": "fas fa-search",
+                    "description": "A .csv of reference genomes to be mapped against by FastQ Screen"
                 },
                 "rna_gene_model": {
                     "type": "string",
@@ -269,6 +281,14 @@
                     "type": "string",
                     "description": "Path to explicit ribosomal (rRNA) intervals (BED or Picard IntervalList) for riker RNA metrics, unioned with rRNA genes derived from the gene model by biotype.",
                     "pattern": "^\\S+\\.(bed|bed\\.gz|interval_list)$",
+                    "format": "file-path",
+                    "exists": true,
+                    "fa_icon": "fas fa-file"
+                },
+                "target_intervals": {
+                    "type": "string",
+                    "description": "Path to target intervals file.",
+                    "pattern": "^\\S+.(bed|bed.gz|interval_list)$",
                     "format": "file-path",
                     "exists": true,
                     "fa_icon": "fas fa-file"
@@ -345,6 +365,13 @@
                     "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
                     "hidden": true
                 },
+                "email": {
+                    "type": "string",
+                    "description": "Email address for completion summary.",
+                    "fa_icon": "fas fa-envelope",
+                    "help_text": "Set this parameter to your e-mail address to get a summary e-mail with details of the run sent to you when the workflow exits. If set in your user config file (`~/.nextflow/config`) then you don't need to specify this on the command line for every run.",
+                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$"
+                },
                 "email_on_fail": {
                     "type": "string",
                     "description": "Email address for completion summary, only when pipeline fails.",
@@ -379,6 +406,11 @@
                     "hidden": true,
                     "default": "s3://ngi-igenomes/testdata/nf-core/modules/",
                     "fa_icon": "fas fa-map"
+                },
+                "multiqc_title": {
+                    "type": "string",
+                    "description": "MultiQC report title. Printed as page header.",
+                    "fa_icon": "fas fa-file-signature"
                 },
                 "multiqc_config": {
                     "type": "string",

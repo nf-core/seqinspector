@@ -229,6 +229,9 @@ If no genome or fasta file is provided, either with `--genome` or `--fasta`,
 the pipeline will not be able to run the alignment step with `BWAMEM2`,
 and will skip all tools that depend on the alignment file (e.g. `picard CollectHsMetrics` and `picard CollectMultipleMetrics`).
 
+Set a reference parameter to `false` to skip the `--genome` file, e.g. `--bwamem2 false` to build the index from the FASTA.
+In a params file, write it as the string `"false"`.
+
 #### Hybrid-selection QC metrics
 
 The pipeline supports hybrid-selection (HS) QC metrics collection via [picard CollectHSmetrics](https://gatk.broadinstitute.org/hc/en-us/articles/360036856051-CollectHsMetrics-Picard).

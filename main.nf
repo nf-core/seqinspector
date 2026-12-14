@@ -32,6 +32,10 @@ RUN MAIN WORKFLOW
 
 params {
 
+    // Params without a default here take it from nextflow.config, which reads them before this block runs
+
+    // ---- Input/output options ----
+
     // Path to comma-separated file containing information about the samples in the experiment.
     input: String?
 
@@ -40,12 +44,6 @@ params {
 
     // The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.
     outdir: String?
-
-    // Email address for completion summary.
-    email: String?
-
-    // MultiQC report title. Printed as page header.
-    multiqc_title: String?
 
     // Comma-separated string of tools to run
     tools: String?
@@ -59,6 +57,8 @@ params {
     // Comma-separated string of tools to run on subsampled data. Tools not in this list run on original data.
     subsample_tools: String = 'fastqscreen,kraken2,picard_collecthsmetrics,picard_collectmultiplemetrics'
 
+    // ---- Validation options ----
+
     // Arguments to pass to FQ lint
     fq_lint_args: String = ''
 
@@ -66,7 +66,9 @@ params {
     continue_with_lint_fail: Boolean = true
 
     // Path to custom CheckQC config
-    checkqc_config: String?
+    checkqc_config: Path?
+
+    // ---- BBMap options ----
 
     // Turn on saving of BBMap Clumpify deduplicated reads
     save_bbmap_clumpify_reads: Boolean = false
@@ -74,8 +76,7 @@ params {
     // Arguments to pass to BBMap Clumpify
     bbmap_clumpify_args: String = 'markduplicates=true'
 
-    // Arguments to pass to riker multi
-    riker_args: String = '--tools alignment basic isize'
+    // ---- Kraken2 options ----
 
     // Path to Kraken2 database file, either a gzipped file or the path to the uncompressed database.
     kraken2_db: String?
@@ -89,47 +90,56 @@ params {
     // Turn on saving of uncompressed Kraken2 DB
     kraken_save_uncompressed_db: Boolean = false
 
+    // ---- Riker options ----
+
+    // Arguments to pass to riker multi
+    riker_args: String = '--tools alignment basic isize'
+
+    // ---- Reference genome options ----
+
     // Name of iGenomes reference.
     genome: String?
 
     // Do not load the iGenomes reference config.
-    igenomes_ignore: Boolean = false
+    igenomes_ignore: Boolean
 
     // The base path to the igenomes reference files
-    igenomes_base: String = 's3://ngi-igenomes/igenomes/'
-
-    // A .csv of reference genomes to be mapped against by FastQ Screen
-    fastq_screen_references: String = '${projectDir}/assets/example_fastq_screen_references.csv'
+    igenomes_base: String
 
     // Path to FASTA genome file.
     fasta: String?
 
-    // Path to bwamem2 indices.
-    bwamem2: String?
+    // Fasta index for the reference fasta file provided.
+    fai: String?
 
     // Sequence dictionary for the reference fasta file provided.
     dict: String?
 
-    // Fasta index for the reference fasta file provided.
-    fai: String?
-
-    // Path to target intervals file.
-    target_intervals: String?
+    // Path to bwamem2 indices.
+    bwamem2: String?
 
     // Path to bait intervals file.
-    bait_intervals: String?
+    bait_intervals: Path?
+
+    // A .csv of reference genomes to be mapped against by FastQ Screen
+    fastq_screen_references: String = "${projectDir}/assets/example_fastq_screen_references.csv"
 
     // Path to a GTF/GFF gene model for riker RNA metrics. RNA metrics are only produced when `riker_args` includes `--tools rna`.
-    rna_gene_model: String?
+    rna_gene_model: Path?
 
     // Path to explicit ribosomal (rRNA) intervals (BED or Picard IntervalList) for riker RNA metrics, unioned with rRNA genes derived from the gene model by biotype.
-    rna_ribosomal_intervals: String?
+    rna_ribosomal_intervals: Path?
+
+    // Path to target intervals file.
+    target_intervals: Path?
+
+    // ---- Institutional config options ----
 
     // Git commit id for Institutional configs.
-    custom_config_version: String = 'master'
+    custom_config_version: String
 
     // Base directory for Institutional configs.
-    custom_config_base: String = 'https://raw.githubusercontent.com/nf-core/configs/master'
+    custom_config_base: String
 
     // Institutional config name.
     config_profile_name: String?
@@ -143,11 +153,16 @@ params {
     // Institutional config URL link.
     config_profile_url: String?
 
+    // ---- Generic options ----
+
     // Display version and exit.
     version: Boolean = false
 
     // Method used to save pipeline results to output directory.
-    publish_dir_mode: String = 'copy'
+    publish_dir_mode: String
+
+    // Email address for completion summary.
+    email: String?
 
     // Email address for completion summary, only when pipeline fails.
     email_on_fail: String?
@@ -159,10 +174,13 @@ params {
     max_multiqc_email_size: String = '25.MB'
 
     // Do not use coloured log outputs.
-    monochrome_logs: Boolean = false
+    monochrome_logs: Boolean
 
     // Base path / URL for data used in the modules
-    modules_testdata_base_path: String = 's3://ngi-igenomes/testdata/nf-core/modules/'
+    modules_testdata_base_path: String
+
+    // MultiQC report title. Printed as page header.
+    multiqc_title: String?
 
     // Custom config file to supply to MultiQC.
     multiqc_config: Path?
@@ -177,12 +195,13 @@ params {
     validate_params: Boolean = true
 
     // Base URL or local path to location of pipeline test dataset files
-    pipelines_testdata_base_path: String = 'https://raw.githubusercontent.com/nf-core/test-datasets/'
+    pipelines_testdata_base_path: String
 
     // Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.
     trace_report_suffix: String
 
     // Display the help message.
+    // Untyped: --help also takes a param name, e.g. --help genome
     help = false
 
     // Display the full detailed help message.
@@ -191,6 +210,8 @@ params {
     // Display hidden parameters in the help message (only works when --help or --help_full are provided).
     show_hidden: Boolean = false
 
+    // ---- Set in config, not in the schema ----
+
     // Genome references, keyed by --genome, set in config
     genomes: Map = [:]
 }
@@ -198,10 +219,10 @@ params {
 workflow {
 
     main:
-    def fasta   = params.fasta   ?: getGenomeAttribute('fasta')
-    def bwamem2 = params.bwamem2 ?: getGenomeAttribute('bwamem2')
-    def dict    = params.dict    ?: getGenomeAttribute('dict')
-    def fai     = params.fai     ?: getGenomeAttribute('fai')
+    def fasta   = resolveReference('fasta')
+    def bwamem2 = resolveReference('bwamem2')
+    def dict    = resolveReference('dict')
+    def fai     = resolveReference('fai')
     def tools = defineToolsList(params.tools_bundle, params.tools, params.skip_tools, params.sample_size.toFloat())
     def subsample_tools = defineSubsampleToolsList(params.subsample_tools, tools)
 
@@ -415,4 +436,10 @@ workflow NFCORE_SEQINSPECTOR {
     report_global  = SEQINSPECTOR.out.report_global // channel: /path/to/multiqc_report.html
     report_groups  = SEQINSPECTOR.out.report_groups // channel: /path/to/multiqc_report.html
     subsampled     = SEQINSPECTOR.out.subsampled
+}
+
+// Resolve a reference param: 'false' turns it off, unset (null) falls back to the --genome attribute
+def resolveReference(String name) {
+    def value = params[name]
+    return value == 'false' ? null : (value ?: getGenomeAttribute(name))
 }
