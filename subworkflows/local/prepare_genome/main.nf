@@ -30,9 +30,8 @@ workflow PREPARE_GENOME {
         // BAM input is not realigned, the index is only needed for FASTQ input
         BWAMEM2_INDEX(
             ch_fasta
-                .filter { 'picard_collecthsmetrics' in tools || 'picard_collectmultiplemetrics' in tools || 'riker' in tools }
                 .combine(fastq_count)
-                .filter { _meta, _fasta, count -> count > 0 }
+                .filter { _meta, _fasta, count -> count > 0 && ('picard_collecthsmetrics' in tools || 'picard_collectmultiplemetrics' in tools || 'riker' in tools) }
                 .map { meta, fasta_, _count -> [meta, fasta_] }
                 .first()
         )
